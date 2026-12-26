@@ -10,7 +10,7 @@ O‘zbek tilidagi bepul **ko‘p foydalanuvchili PWA ilova**: ro‘yxatdan o‘t
 - **Ro‘yxatdan o‘tish va kirish** (email + parol): har bir foydalanuvchining ma’lumotlari alohida saqlanadi (PostgreSQL Row Level Security bilan himoyalangan). Parolni tiklash ham mavjud.
 - **Bulut sinxronizatsiyasi**: bir qurilmada kiritilgan o‘zgarish boshqa qurilmada avtomatik paydo bo‘ladi (oyna faollashganda, internet qaytganda va har 25 soniyada tekshiriladi).
 - **Oflayn rejim**: internet bo‘lmasa oxirgi ma’lumot qurilmadagi keshdan ochiladi, o‘zgarishlar internet qaytganda bulutga yuboriladi.
-- **Odatlarni sozlash** (“Odatlarni sozlash” tugmasi): har bir foydalanuvchi odatlarni qo‘shishi, nomini o‘zgartirishi, tartibini almashtirishi, kunlarini tanlashi (har kuni yoki Dushanba–Shanba) va o‘chirishi mumkin. 12 ta asl odat — boshlang‘ich namuna.
+- **Odatlarni sozlash**: “Sozlash” tugmasi oylik jadvalning chap ustunida — “Odatlar” sarlavhasi yonida, “+ Yangi odat” tugmasi esa odat nomlari ro‘yxati tagida joylashgan. Har bir foydalanuvchi odatlarni o‘zi qo‘shadi, nomini o‘zgartiradi, tartibini almashtiradi, kunlarini tanlaydi (har kuni yoki Dushanba–Shanba) va o‘chirishi mumkin. **Yangi hisob butunlay bo‘sh boshlanadi — tayyor odatlar avtomatik qo‘shilmaydi.**
 - **Oylik odatlar sahifasi**:
   - Oyning barcha kunlari uchun katakchalar (checkbox), kunlarni yoqish/o‘chirish (“Kunlarni yoqish yoki o‘chirish”) — o‘chirilgan kunlar hisobga olinmaydi.
   - Kunlik foizlar, rangli ustunlar (≥80% yashil, 50–79% sariq, <50% to‘q sariq), umumiy oy foizi va progress bar.
@@ -25,24 +25,15 @@ O‘zbek tilidagi bepul **ko‘p foydalanuvchili PWA ilova**: ro‘yxatdan o‘t
 - **Offline (PWA)**: service worker va manifest — internet bo‘lmasa ham ochiladi; Chrome/Edge’da “Ilovani o‘rnatish” mumkin.
 - Barcha interfeys **o‘zbek tilida**.
 
-## Boshlang‘ich 12 ta odat
+## Odatlar qanday qo‘shiladi
 
-| # | Odat | Kunlar |
-|---|------|--------|
-| 1 | Besh vaqt namoz | Har kuni |
-| 2 | Qur’on o‘qish | Har kuni |
-| 3 | Qur’on yodlash | Har kuni |
-| 4 | Zikr va istig‘for | Har kuni |
-| 5 | Kitob o‘qish | Har kuni |
-| 6 | Ingliz tili o‘rganish | Har kuni |
-| 7 | Jismoniy mashqlar | Dushanba–Shanba |
-| 8 | Sartarosh amaliyoti | Dushanba–Shanba |
-| 9 | Ertalab tish yuvish | Har kuni |
-| 10 | Kechqurun tish yuvish | Har kuni |
-| 11 | Kunlik tahlil | Har kuni |
-| 12 | Shaxsiy tozalik | Har kuni |
+Yangi hisob **bo‘sh boshlanadi**: ilova 12 ta tayyor odatni avtomatik yuklamaydi. O‘rniga bo‘sh sahifada “Hali odatlaringiz yo‘q” oynasi va **“+ Birinchi odatni qo‘shish”** tugmasi ko‘rinadi.
 
-**Yakshanba — dam olish kuni:** “Jismoniy mashqlar” va “Sartarosh amaliyoti” uchun yakshanba katakchalari “–” bilan ko‘rsatiladi, ular kliklanmaydi va oy foiziga hamda grafikka kirmaydi. Har bir odat uchun kunlarni “Odatlarni sozlash” oynasida o‘zgartirish mumkin (kamida bitta odat qolishi shart, ko‘pi bilan 30 ta odat).
+- Odat qo‘shish uchun “+ Birinchi odatni qo‘shish”, “Odatlar” sarlavhasi yonidagi **“Sozlash”** yoki ro‘yxat tagidagi **“+ Yangi odat”** tugmasini bosing, nomini yozing va kunlarini tanlang.
+- Har bir odat uchun **Har kuni** yoki **Dushanba–Shanba (Yakshanba dam)** rejimini tanlash mumkin; mavjud odatlarni “Sozlash” oynasida yuqoriga/pastga surish, qayta nomlash va o‘chirish mumkin.
+- Odatlar soni **0 tadan 30 tagacha** bo‘lishi mumkin — barcha odatlarni o‘chirib, bo‘sh ro‘yxatni saqlash ham mumkin.
+- **Yakshanba — dam olish kuni:** Dushanba–Shanba rejimidagi odatlar uchun yakshanba katakchalari “–” bilan ko‘rsatiladi, ular kliklanmaydi va oy foiziga hamda grafikka kirmaydi.
+- Eski (v1) mahalliy ma’lumotlar avtomatik ko‘chirilganda, avvalgi 12 ta standart odat nomlari saqlanib qoladi — bu faqat eski foydalanuvchilar uchun.
 
 ## Foizlar qanday hisoblanadi
 
@@ -148,12 +139,12 @@ npx netlify-cli deploy --prod --dir . --no-build --site odatlar-uz --message "ya
 ```json
 {
   "version": 2,
-  "habits": [{ "id": "namoz", "name": "Besh vaqt namoz", "days": [0, 1, 2, 3, 4, 5, 6] }],
+  "habits": [{ "id": "h_a1b2c3d4e5f6", "name": "Kitob o‘qish", "days": [0, 1, 2, 3, 4, 5, 6] }],
   "months": {
     "2026-12": {
       "inactive": { "9": true },
-      "checks": { "2026-12-01": { "namoz": 1 } },
-      "goals": ["Kitob o‘qish", "", ""]
+      "checks": { "2026-12-01": { "h_a1b2c3d4e5f6": 1 } },
+      "goals": ["4 ta kitob o‘qish", "", ""]
     }
   },
   "yearly": {

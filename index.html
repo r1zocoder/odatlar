@@ -77,7 +77,6 @@
       <div class="topbar-actions">
         <span class="sync-chip" id="syncChip" hidden title=""><span class="sync-dot" aria-hidden="true"></span><span id="syncText">Sinxronlandi</span></span>
         <button type="button" class="tb-btn" id="todayBtn" title="Joriy oyga qaytish">Bugun</button>
-        <button type="button" class="tb-btn" id="habitsBtn" title="Odatlarni qo‘shish, tahrirlash va tartiblash"><span class="lbl-long">Odatlarni sozlash</span><span class="lbl-short">Odatlar</span></button>
         <button type="button" class="tb-btn" id="exportBtn" title="Ma’lumotlarni JSON fayl qilib saqlash"><span class="lbl-long">Zaxira olish</span><span class="lbl-short">Zaxira</span></button>
         <button type="button" class="tb-btn" id="importBtn" title="JSON zaxira faylidan yuklash">Yuklash</button>
         <button type="button" class="tb-btn install" id="installBtn" hidden><span class="lbl-long">Ilovani o‘rnatish</span><span class="lbl-short">O‘rnatish</span></button>
@@ -123,10 +122,17 @@
             </div>
           </div>
 
-          <div class="tracker-shell">
+          <div class="tracker-shell" id="trackerShell">
             <aside class="tracker-left">
-              <div class="side-head"><h2>Odatlar</h2></div>
+              <div class="side-head">
+                <h2>Odatlar</h2>
+                <button type="button" class="side-edit-btn" id="habitsBtn" title="Odatlarni qo‘shish, tahrirlash va tartiblash" aria-label="Odatlarni sozlash">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.3 2.1a1.4 1.4 0 0 1 2 2l-7.6 7.6-2.8.8.8-2.8 7.6-7.6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9.9 3.5l2.6 2.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  <span class="side-edit-text">Sozlash</span>
+                </button>
+              </div>
               <div id="habitLabels" class="habit-labels"></div>
+              <button type="button" class="habit-add-row" id="addHabitInlineBtn" title="Yangi odat qo‘shish" aria-label="Yangi odat qo‘shish"><span class="plus" aria-hidden="true">+</span> Yangi odat</button>
             </aside>
             <div class="tracker-right">
               <div class="activate-hint">Kunlarni yoqish yoki o‘chirish:</div>
@@ -136,6 +142,18 @@
                   <div class="habit-rows" id="habitRows"></div>
                 </div>
               </div>
+            </div>
+          </div>
+
+          <div class="empty-habits" id="emptyHabits" hidden>
+            <div class="empty-habits-card">
+              <div class="empty-habits-icon" aria-hidden="true">
+                <svg viewBox="0 0 32 32"><rect x="6" y="5" width="20" height="23" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 11h10M11 16h10M11 21h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="23" r="7" fill="#1a3b28"/><path d="M24 19.5v7M20.5 23h7" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>
+              </div>
+              <h2>Hali odatlaringiz yo‘q</h2>
+              <p>Odatlaringizni o‘zingiz qo‘shasiz: masalan, «Kitob o‘qish», «Jismoniy mashqlar» yoki «Ertalab tizimli uyg‘onish». Har bir odat uchun kunlarni o‘zingiz tanlaysiz.</p>
+              <button type="button" class="empty-habits-btn" id="emptyAddHabitBtn">+ Birinchi odatni qo‘shish</button>
+              <span class="empty-habits-note">Birinchi odatni qo‘shgach, qolganlarini “Odatlar” sarlavhasidagi “Sozlash” tugmasidan qo‘shishingiz va tahrirlashingiz mumkin.</span>
             </div>
           </div>
 
@@ -201,7 +219,7 @@
         <h2 id="habitsModalTitle">Odatlarni sozlash</h2>
         <button type="button" class="modal-close" id="habitsClose" aria-label="Yopish" title="Yopish">✕</button>
       </div>
-      <p class="modal-desc">Har bir odat nomini o‘zgartiring, kunlarini tanlang yoki tartibini almashtiring. O‘zgarishlar “Saqlash” bosilganda kuchga kiradi.</p>
+      <p class="modal-desc">Odatlaringizni o‘zingiz qo‘shasiz: nomini yozing, kunlarini tanlang, tartibini almashtiring. O‘zgarishlar “Saqlash” bosilganda kuchga kiradi.</p>
       <div class="he-list" id="habitEditList"></div>
       <div class="habit-add">
         <input type="text" id="newHabitName" class="habit-add-name" maxlength="60" placeholder="Yangi odat nomi" aria-label="Yangi odat nomi" autocomplete="off">

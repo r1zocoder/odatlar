@@ -29,7 +29,8 @@
   const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
   const MON_SAT = [0, 1, 2, 3, 4, 5];
 
-  // Boshlang‘ich 12 ta odat (har bir foydalanuvchi o‘zgartira oladi)
+  // Eski (v1) mahalliy ma’lumotlarni ko‘chirishda ishlatiladigan standart odatlar.
+  // Yangi hisoblarga bu odatlar AVTOMATIK qo‘shilmaydi — foydalanuvchi o‘zi qo‘shadi.
   const DEFAULT_HABITS = [
     { id: 'namoz', name: 'Besh vaqt namoz', days: ALL_DAYS },
     { id: 'quron_oqish', name: 'Qur’on o‘qish', days: ALL_DAYS },
@@ -136,7 +137,21 @@
   }
 
   function defaultState() {
-    return { version: DATA_VERSION, habits: cloneDefaultHabits(), months: {}, yearly: {} };
+    return { version: DATA_VERSION, habits: [], months: {}, yearly: {} };
+  }
+
+  // v1 formatida odatlar ro‘yxati yo‘q edi (belgilar indeks bo‘yicha saqlanardi).
+  function isLegacyState(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw.habits)) return false;
+    if (raw.version === 1) return true;
+    if (raw.months && typeof raw.months === 'object') {
+      return Object.keys(raw.months).some(k => {
+        const m = raw.months[k];
+        return m && m.checks && typeof m.checks === 'object' &&
+          Object.keys(m.checks).some(dk => Array.isArray(m.checks[dk]));
+      });
+    }
+    return false;
   }
 
   function normalizeLine(value) {
@@ -147,7 +162,7 @@
   }
 
   function normalizeHabits(rawHabits) {
-    if (!Array.isArray(rawHabits) || !rawHabits.length) return cloneDefaultHabits();
+    if (!Array.isArray(rawHabits)) return [];
     const seen = new Set();
     const out = [];
     rawHabits.slice(0, MAX_HABITS).forEach(h => {
@@ -170,7 +185,7 @@
       if (!days.length) days = ALL_DAYS.slice();
       out.push({ id, name, days });
     });
-    return out.length ? out : cloneDefaultHabits();
+    return out;
   }
 
   function normalizeMonth(raw, validHabitIds) {
@@ -246,7 +261,8 @@
   function normalizeState(raw) {
     const base = defaultState();
     if (!raw || typeof raw !== 'object') return base;
-    const habits = normalizeHabits(raw.habits);
+    // Faqat eski v1 ma’lumotlarida standart odatlar qaytariladi; v2 da bo‘sh ro‘yxat saqlanadi.
+    const habits = isLegacyState(raw) ? cloneDefaultHabits() : normalizeHabits(raw.habits);
     const validIds = new Set(habits.map(h => h.id));
     const months = {};
     if (raw.months && typeof raw.months === 'object') {
@@ -268,7 +284,8 @@
   }
 
   function hasAnyData(st) {
-    return Object.keys(st.months).length > 0 || Object.keys(st.yearly).length > 0;
+    return (Array.isArray(st.habits) && st.habits.length > 0) ||
+      Object.keys(st.months).length > 0 || Object.keys(st.yearly).length > 0;
   }
 
   // ---------- Runtime state & storage ----------
@@ -277,6 +294,7 @@
   const selected = { year: initialNow.getFullYear(), month: initialNow.getMonth() };
   let activePage = 'monthly';
   let habitDraft = null;
+  let habitModalTrigger = null;
 
   function readJSON(key) {
     try {
@@ -611,20 +629,21 @@
         throw Object.assign(new Error('offline'), { code: 'offline' });
       }
       const row = await fetchRemoteRow(user.id);
-      const rowState = row ? normalizeState(row.data) : null;
-      if (rowState && hasAnyData(rowState)) {
-        nextState = rowState;
+      if (row) {
+        // Bulutdagi yozuv mavjud bo‘lsa — u har doim asosiy manba (bo‘sh ro‘yxat ham saqlanadi).
+        nextState = normalizeState(row.data);
         nextServerAt = row.updated_at || null;
         nextPending = false;
       } else {
+        // Yangi hisob: eski mahalliy ma’lumot bo‘lsa ko‘chiramiz, aks holda bo‘sh boshlaymiz.
         const legacy = loadLegacySnapshot();
         if (legacy) {
           nextState = legacy.state;
           migrated = true;
         } else {
-          nextState = rowState || defaultState();
+          nextState = defaultState();
         }
-        nextPending = true; // yangi hisob yoki bo‘sh yozuv — bulutga yozamiz
+        nextPending = true; // yangi hisob — bulutga yozamiz
       }
     }
 
@@ -1146,6 +1165,15 @@
   function renderMonth(options = {}) {
     const { md, totalDays, days, overall } = monthStats(selected.year, selected.month);
     const habits = state.habits;
+    const hasHabits = habits.length > 0;
+    const canAddMore = hasHabits && habits.length < MAX_HABITS;
+
+    // Bo‘sh hisob uchun boshlang‘ich holat
+    showEl('#trackerShell', hasHabits);
+    showEl('#emptyHabits', !hasHabits);
+    showEl('#addHabitInlineBtn', canAddMore);
+    const swipeHint = $('.swipe-hint');
+    if (swipeHint) swipeHint.hidden = !hasHabits;
 
     // Header
     $('#monthName').textContent = MONTHS_UZ[selected.month];
@@ -1243,6 +1271,8 @@
       });
       rowsHtml += '</div>';
     });
+    // Chap tomondagi “+ Yangi odat” qatori bilan balandlikni tenglashtirish uchun bo‘sh qator
+    if (canAddMore) rowsHtml += '<div class="h-row h-row-spacer" aria-hidden="true"></div>';
     $('#habitRows').innerHTML = rowsHtml;
 
     $('#trackerInner').style.setProperty('--habit-count', String(habits.length));
@@ -1431,6 +1461,10 @@
   function renderHabitDraft() {
     const list = $('#habitEditList');
     if (!list) return;
+    if (!habitDraft.length) {
+      list.innerHTML = '<div class="he-empty">Hali odat qo‘shmadingiz. Quyida nomini yozib, «+ Qo‘shish» tugmasini bosing — yoki «Saqlash» bilan bo‘sh ro‘yxatni qoldiring.</div>';
+      return;
+    }
     list.innerHTML = habitDraft.map((h, i) => `
       <div class="he-row" data-idx="${i}">
         <span class="he-num">${i + 1}</span>
@@ -1468,7 +1502,9 @@
     }
   }
 
-  function openHabitModal() {
+  function openHabitModal(options = {}) {
+    const trigger = options && options.trigger ? options.trigger : (document.activeElement && document.activeElement.id ? document.activeElement : null);
+    habitModalTrigger = trigger && trigger.getClientRects && trigger.getClientRects().length ? trigger : null;
     habitDraft = state.habits.map(h => ({ id: h.id, name: h.name, days: h.days.slice() }));
     setHabitModalError('');
     const nameInput = $('#newHabitName');
@@ -1478,7 +1514,12 @@
     renderHabitDraft();
     showEl('#habitsModal', true);
     const modal = $('#habitsModal .modal');
-    if (modal) modal.focus();
+    if ((options && options.focusAdd) || !habitDraft.length) {
+      if (nameInput) nameInput.focus();
+      else if (modal) modal.focus();
+    } else if (modal) {
+      modal.focus();
+    }
   }
 
   function closeHabitModal(force = false) {
@@ -1487,9 +1528,11 @@
     habitDraft = null;
     setHabitModalError('');
     if (!force && wasOpen) {
-      const btn = $('#habitsBtn');
-      if (btn) btn.focus();
+      const candidates = [habitModalTrigger, $('#habitsBtn'), $('#addHabitInlineBtn'), $('#emptyAddHabitBtn')];
+      const target = candidates.find(el => el && !el.disabled && el.getClientRects && el.getClientRects().length > 0);
+      if (target) target.focus();
     }
+    habitModalTrigger = null;
   }
 
   function addHabitFromForm() {
@@ -1529,14 +1572,14 @@
   function deleteHabitDraft(idx) {
     if (!habitDraft) return;
     syncHabitDraftFromDom();
-    if (habitDraft.length <= 1) {
-      setHabitModalError('Kamida bitta odat qolishi kerak. Avval yangi odat qo‘shing, keyin bunisini o‘chiring.');
-      return;
-    }
     if (idx < 0 || idx >= habitDraft.length) return;
     habitDraft.splice(idx, 1);
     setHabitModalError('');
     renderHabitDraft();
+    if (!habitDraft.length) {
+      const nameInput = $('#newHabitName');
+      if (nameInput) nameInput.focus();
+    }
   }
 
   function moveHabitDraft(idx, dir) {
@@ -1554,10 +1597,6 @@
   function saveHabitDraft() {
     if (!habitDraft) return;
     syncHabitDraftFromDom();
-    if (!habitDraft.length) {
-      setHabitModalError('Kamida bitta odat qolishi kerak. Yangi odat qo‘shing.');
-      return;
-    }
     const cleaned = [];
     const seen = new Set();
     for (let i = 0; i < habitDraft.length; i++) {
@@ -1752,7 +1791,9 @@
     $('#logoutBtn').addEventListener('click', handleLogout);
 
     // Odatlarni sozlash oynasi
-    $('#habitsBtn').addEventListener('click', openHabitModal);
+    $('#habitsBtn').addEventListener('click', event => openHabitModal({ trigger: event.currentTarget }));
+    $('#addHabitInlineBtn').addEventListener('click', event => openHabitModal({ trigger: event.currentTarget, focusAdd: true }));
+    $('#emptyAddHabitBtn').addEventListener('click', event => openHabitModal({ trigger: event.currentTarget, focusAdd: true }));
     $('#habitsClose').addEventListener('click', () => closeHabitModal());
     $('#habitsCancel').addEventListener('click', () => closeHabitModal());
     $('#habitsModal').addEventListener('mousedown', event => {

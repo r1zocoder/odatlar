@@ -1,5 +1,5 @@
 /* Odatlar — service worker (offline rejim va yangilanishlar uchun) */
-const CACHE_NAME = 'odatlar-v4';
+const CACHE_NAME = 'odatlar-v5';
 const ASSETS = [
   './',
   './index.html',
