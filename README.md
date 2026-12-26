@@ -2,6 +2,9 @@
 
 O‘zbek tilidagi bepul **ko‘p foydalanuvchili PWA ilova**: ro‘yxatdan o‘ting, odatlaringizni o‘zingizga moslab sozlang, har kuni belgilang va natijalarni foiz hamda grafikda kuzatib boring. Ma’lumotlar **Supabase** hisobingizga sinxronlanadi — Windows va Android’da bir xil ishlaydi, internetsiz ham ochiladi.
 
+- **Jonli sayt:** https://odatlar-uz.netlify.app
+- **Manba kodi (GitHub):** https://github.com/r1zocoder/odatlar
+
 ## Imkoniyatlar
 
 - **Ro‘yxatdan o‘tish va kirish** (email + parol): har bir foydalanuvchining ma’lumotlari alohida saqlanadi (PostgreSQL Row Level Security bilan himoyalangan). Parolni tiklash ham mavjud.
@@ -69,20 +72,22 @@ habit-tracker/
 
 1. [supabase.com](https://supabase.com) saytida bepul hisob yarating va **New project** tugmasini bosing (nom va parolni o‘zingiz tanlaysiz).
 2. Loyiha ochilgach, chap menyudan **SQL Editor → New query** ni tanlang, `supabase/schema.sql` faylining butun mazmunini qo‘yib, **Run** ni bosing. Bu `public.user_data` jadvalini, `updated_at` triggerini va Row Level Security siyosatlarini yaratadi (har kim faqat o‘z yozuvini ko‘ra va o‘zgartira oladi).
-3. **Project Settings → API** bo‘limidan **Project URL** va **anon public** kalitini nusxalab, `config.js` fayliga yozing:
+3. **Project Settings → API** bo‘limidan **Project URL** va **Publishable key** (eski nomi **anon public**) kalitini nusxalab, `config.js` fayliga yozing:
 
    ```js
    window.ODATLAR_CONFIG = {
      supabaseUrl: 'https://sizning-loyihangiz.supabase.co',
-     supabaseAnonKey: 'eyJhbGciOi...anon...'
+     supabaseAnonKey: 'sb_publishable_...'
    };
    ```
 
-   > `anon public` kalit faqat RLS yoqilgan bo‘lsa ochiq turishi xavfsiz. **`service_role` kalitini hech qachon `config.js` ga yozmang!**
-4. **Authentication → Providers → Email**: ro‘yxatdan o‘tishni darhol faollashtirish uchun **Confirm email** ni o‘chirib qo‘yish tavsiya etiladi (yoqilgan bo‘lsa, foydalanuvchi pochtasiga kelgan havolani bosishi kerak — ilova buni tushuntiradi).
-5. Sayt joylashtirilgach, **Authentication → URL Configuration** bo‘limida:
-   - **Site URL**: `https://sizning-saytingiz.netlify.app`
-   - **Redirect URLs**: `https://sizning-saytingiz.netlify.app/**` (parolni tiklash havolasi shu manzilga qaytadi). Mahalliy sinov uchun `http://127.0.0.1:8765/**` va `http://localhost:8765/**` ni ham qo‘shishingiz mumkin.
+   > Publishable/anon kalit faqat RLS yoqilgan bo‘lsa ochiq turishi xavfsiz. **Secret key / `service_role` kalitini hech qachon `config.js` ga yozmang** — u RLS ni chetlab o‘tadi!
+4. **Authentication → Sign In / Providers → Email**:
+   - **Enable Email provider** — **ON** (majburiy);
+   - **Confirm email** — **OFF** (bepul loyihada o‘rnatilgan SMTP begona manzillarga xat yubora olmaydi; o‘chirilmasa ro‘yxatdan o‘tish `email rate limit exceeded` xatosi bilan tugaydi). Agar tasdiqlashni yoqmoqchi bo‘lsangiz, avval o‘z SMTP serveringizni sozlashingiz kerak.
+5. **Authentication → URL Configuration** bo‘limida:
+   - **Site URL**: `https://odatlar-uz.netlify.app`
+   - **Redirect URLs**: `https://odatlar-uz.netlify.app/**` (parolni tiklash havolasi shu manzilga qaytadi). Mahalliy sinov uchun `http://127.0.0.1:8765/**` va `http://localhost:8765/**` ni ham qo‘shishingiz mumkin.
 
 ### `config.js` bo‘sh bo‘lsa nima bo‘ladi?
 
@@ -100,26 +105,33 @@ Ilova **mahalliy rejimda** ishlaydi: kirish ekrani chiqmaydi, ma’lumotlar faqa
 
 ## 3) GitHub va Netlify’ga joylashtirish
 
-Repo tayyor: **https://github.com/r1zocoder/odatlar** (barcha fayllar `main` tarmog‘ida).
+- **Repo:** https://github.com/r1zocoder/odatlar (barcha fayllar `main` tarmog‘ida)
+- **Jonli sayt:** https://odatlar-uz.netlify.app (Netlify loyihasi: `odatlar-uz`, `ri2008zoxs` jamoasi)
 
-### Netlify (statik sayt, bepul, HTTPS)
+### Kod yangilangach qayta joylashtirish
 
-**A usul — GitHub’dan import (tavsiya etiladi):**
+```bash
+cd habit-tracker
+npx netlify-cli deploy --prod --dir . --no-build --site odatlar-uz --message "yangilanish"
+```
 
-1. [app.netlify.com](https://app.netlify.com) da GitHub hisobi bilan kiring.
-2. **Add new site → Import an existing project → GitHub** → `r1zocoder/odatlar` repozitoriyasini tanlang.
-3. Sozlamalar: **Build command** — bo‘sh qoldiring, **Publish directory** — `.` (nuqta). **Deploy site** ni bosing.
-4. 20–40 soniyada `https://<nom>.netlify.app` havolasi paydo bo‘ladi. Endi Supabase’ning **Site URL** va **Redirect URLs** bo‘limiga shu havolani yozing (yuqoridagi 5-band).
+(Agar CLI hisobga kirmagan bo‘lsa: `npx netlify-cli login`.)
 
-**B usul — Netlify Drop:** `https://app.netlify.com/drop` sahifasiga `habit-tracker` papkasini (ichida `index.html` bo‘lgan papkani) sudrab tashlang.
+### GitHub’dan avtomatik deploy (ixtiyoriy)
 
-**C usul — buyruq satri:** `npx netlify-cli deploy --prod --dir .` (avval `npx netlify-cli login` yoki `NETLIFY_AUTH_TOKEN` kerak).
+1. [app.netlify.com](https://app.netlify.com) → loyiha → **Project configuration → Build & deploy → Link repository** → `r1zocoder/odatlar`, `main` tarmog‘i.
+2. **Build command** — bo‘sh, **Publish directory** — `.` (nuqta).
+3. Endi `main` tarmog‘iga har push qilinganda sayt o‘zi yangilanadi.
 
-Har qanday usulda `config.js` ga Supabase manzili va anon kaliti yozilgan bo‘lishi kerak — aks holda sayt mahalliy rejimda (hisobsiz) ochiladi.
+### Muhim eslatmalar
+
+- `config.js` da Supabase URL va **publishable** kalit bo‘lishi shart — bo‘sh bo‘lsa sayt hisobsiz (mahalliy) rejimda ochiladi.
+- Netlify’da loyiha **Access control / SSO login** bilan himoyalangan bo‘lsa, ochiq foydalanuvchilar 401 oladi. Loyiha sozlamalarida himoyani o‘chirib qo‘yish kerak (bizning loyihada o‘chirilgan, sayt hammaga ochiq).
+- Maxfiy kalitlar (Supabase secret key, Netlify token) hech qachon repoga yoki `config.js` ga yozilmasin.
 
 ### Android’ga o‘rnatish
 
-1. Telefonda **Chrome**’da sayt havolasini (`https://...netlify.app`) oching va hisobingizga kiring.
+1. Telefonda **Chrome**’da sayt havolasini (`https://odatlar-uz.netlify.app`) oching va hisobingizga kiring.
 2. Chrome menyusi → **“Add to Home screen” / “Install app”** (“Bosh ekranga qo‘shish” / “Ilovani o‘rnatish”).
 3. Ilova bosh ekranda ikonka bo‘lib turadi, internetsiz ham ochiladi va internet qaytganda sinxronlanadi.
 
