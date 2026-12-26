@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1a3b28">
+  <meta name="description" content="Odatlar — oylik va yillik odatlar kuzatuvi. Hisob yarating, odatlaringizni sozlang va barcha qurilmalarda sinxronlab boring.">
+  <title>Odatlar — Oylik va yillik odatlar kuzatuvi</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="booting">
+  <!-- ================= Yuklanish ekrani ================= -->
+  <div class="boot-screen" id="bootScreen">
+    <div class="boot-brand"><span class="brand-mark" aria-hidden="true">✓</span> ODATLAR</div>
+    <div class="boot-spinner" aria-hidden="true"></div>
+    <div class="boot-text" id="bootText">Yuklanmoqda…</div>
+  </div>
+
+  <!-- ================= KIRISH / RO‘YXATDAN O‘TISH ================= -->
+  <div class="auth-screen" id="authScreen" hidden>
+    <div class="auth-card">
+      <div class="auth-side">
+        <div class="auth-logo"><span class="brand-mark" aria-hidden="true">✓</span> ODATLAR</div>
+        <h1>ODATLARINGIZNI<br>NAZORATDA TUTING</h1>
+        <p class="auth-side-text">Oylik va yillik odatlaringizni bitta joyda kuzatib boring. Hisobingiz barcha qurilmalarda sinxronlanadi.</p>
+        <ul class="auth-features">
+          <li>Har bir foydalanuvchiga alohida, maxfiy hisob</li>
+          <li>Odatlarni o‘zingizga moslab sozlash</li>
+          <li>Windows va Android’da offline ham ishlaydi</li>
+        </ul>
+        <div class="auth-badge" aria-hidden="true">
+          <span>BARCHA OYLAR</span>
+          <strong>YANVARDAN<br>DEKABRGACHA</strong>
+        </div>
+      </div>
+      <div class="auth-panel">
+        <div class="auth-tabs" id="authTabs" role="tablist" aria-label="Hisob bo‘limlari">
+          <button type="button" class="auth-tab active" role="tab" aria-selected="true" data-auth-view="login">Kirish</button>
+          <button type="button" class="auth-tab" role="tab" aria-selected="false" data-auth-view="register">Ro‘yxatdan o‘tish</button>
+        </div>
+        <h2 id="authTitle">Xush kelibsiz!</h2>
+        <p class="auth-subtitle" id="authSubtitle">Hisobingizga kiring — ma’lumotlaringiz barcha qurilmalarda bir xil bo‘ladi.</p>
+        <form id="authForm" novalidate>
+          <label class="auth-field" id="authEmailField">
+            <span>Email</span>
+            <input type="email" id="authEmail" name="email" inputmode="email" autocomplete="email" placeholder="siz@example.com" required>
+          </label>
+          <label class="auth-field" id="authPassField">
+            <span id="authPassLabel">Parol</span>
+            <input type="password" id="authPassword" name="password" autocomplete="current-password" placeholder="Kamida 6 belgi" required>
+          </label>
+          <label class="auth-field" id="authConfirmField" hidden>
+            <span id="authConfirmLabel">Parolni tasdiqlang</span>
+            <input type="password" id="authConfirm" name="confirm" autocomplete="new-password" placeholder="Parolni qayta kiriting">
+          </label>
+          <div class="auth-msg" id="authMsg" role="alert" aria-live="assertive" hidden></div>
+          <button type="submit" class="auth-submit" id="authSubmit">Kirish</button>
+        </form>
+        <button type="button" class="auth-link" id="forgotBtn">Parolni unutdingizmi?</button>
+        <button type="button" class="auth-link" id="authBack" hidden>← Kirishga qaytish</button>
+        <p class="auth-privacy">Har bir foydalanuvchi faqat o‘z ma’lumotlarini ko‘radi. Parolingizni hech kimga bermang.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ASOSIY ILOVA ================= -->
+  <div class="app-frame" id="appFrame" hidden>
+    <header class="topbar">
+      <div class="topbar-brand"><span class="brand-mark" aria-hidden="true">✓</span> ODATLAR</div>
+      <nav class="tabs" role="tablist" aria-label="Ilova bo‘limlari">
+        <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="monthly">Oylik odatlar</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="annual">Yillik maqsadlar</button>
+      </nav>
+      <div class="topbar-actions">
+        <span class="sync-chip" id="syncChip" hidden title=""><span class="sync-dot" aria-hidden="true"></span><span id="syncText">Sinxronlandi</span></span>
+        <button type="button" class="tb-btn" id="todayBtn" title="Joriy oyga qaytish">Bugun</button>
+        <button type="button" class="tb-btn" id="habitsBtn" title="Odatlarni qo‘shish, tahrirlash va tartiblash"><span class="lbl-long">Odatlarni sozlash</span><span class="lbl-short">Odatlar</span></button>
+        <button type="button" class="tb-btn" id="exportBtn" title="Ma’lumotlarni JSON fayl qilib saqlash"><span class="lbl-long">Zaxira olish</span><span class="lbl-short">Zaxira</span></button>
+        <button type="button" class="tb-btn" id="importBtn" title="JSON zaxira faylidan yuklash">Yuklash</button>
+        <button type="button" class="tb-btn install" id="installBtn" hidden><span class="lbl-long">Ilovani o‘rnatish</span><span class="lbl-short">O‘rnatish</span></button>
+        <div class="account-area" id="accountArea" hidden>
+          <span class="account-avatar" id="accountAvatar" aria-hidden="true">?</span>
+          <span class="account-email" id="accountEmail"></span>
+          <button type="button" class="tb-btn" id="logoutBtn" title="Hisobdan chiqish">Chiqish</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- ================= OYLIK ODATLAR ================= -->
+      <section id="page-monthly" aria-label="Oylik odatlar">
+        <div class="hero">
+          <h1>ODATLARINGIZNI<br>NAZORATDA TUTING</h1>
+          <div class="hero-badge" aria-hidden="true">
+            <div class="hero-badge-text">
+              <span class="badge-small">BARCHA OYLAR</span>
+              <span class="badge-big">YANVARDAN<br>DEKABRGACHA</span>
+            </div>
+          </div>
+        </div>
+
+        <section class="dashboard" aria-label="Oylik natijalar">
+          <div class="dash-header">
+            <div class="dash-top">
+              <div class="dash-brand">ODATLAR</div>
+              <div class="month-switch">
+                <button type="button" class="month-nav" id="prevMonth" aria-label="Oldingi oy" title="Oldingi oy">‹</button>
+                <div class="dash-month">
+                  <span id="monthName">Dekabr</span>
+                  <span class="dash-year" id="yearLabel">2026</span>
+                </div>
+                <button type="button" class="month-nav" id="nextMonth" aria-label="Keyingi oy" title="Keyingi oy">›</button>
+              </div>
+              <div class="dash-overall" id="overallPct">0.0%</div>
+            </div>
+            <div class="progress-row">
+              <div class="progress-bar" id="progressBar" role="progressbar" aria-label="Oylik umumiy natija" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="progress-fill" id="progressFill"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tracker-shell">
+            <aside class="tracker-left">
+              <div class="side-head"><h2>Odatlar</h2></div>
+              <div id="habitLabels" class="habit-labels"></div>
+            </aside>
+            <div class="tracker-right">
+              <div class="activate-hint">Kunlarni yoqish yoki o‘chirish:</div>
+              <div class="tracker-scroll" id="trackerScroll">
+                <div class="tracker-inner" id="trackerInner">
+                  <div class="tracker-head" id="trackerHead"></div>
+                  <div class="habit-rows" id="habitRows"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="white-bottom">
+            <p class="swipe-hint" aria-hidden="true">← Jadvalni chapga surib, barcha kunlarni ko‘ring →</p>
+            <div class="chart-section">
+              <div class="chart-label">Sizning oyingiz %:</div>
+              <div class="chart-scroll">
+                <div class="chart-box" id="chartBox"></div>
+              </div>
+            </div>
+
+            <div class="monthly-goals">
+              <div class="mg-title">Oylik maqsadlar</div>
+              <div class="mg-cols">
+                <div class="mg-col">
+                  <div class="mg-sub">Maqsad 1</div>
+                  <div class="mg-edit" contenteditable="true" spellcheck="false" role="textbox" aria-label="Oylik maqsad 1" data-goal="0" data-placeholder="4 ta kitob o‘qish"></div>
+                </div>
+                <div class="mg-col">
+                  <div class="mg-sub">Maqsad 2</div>
+                  <div class="mg-edit" contenteditable="true" spellcheck="false" role="textbox" aria-label="Oylik maqsad 2" data-goal="1" data-placeholder="Jami 100 km yugurish"></div>
+                </div>
+                <div class="mg-col">
+                  <div class="mg-sub">Maqsad 3</div>
+                  <div class="mg-edit" contenteditable="true" spellcheck="false" role="textbox" aria-label="Oylik maqsad 3" data-goal="2" data-placeholder="Har kuni 10 000 qadam"></div>
+                </div>
+              </div>
+            </div>
+
+            <p class="dash-footnote">Har bir katakchani bossangiz belgilanadi va foizlar avtomatik yangilanadi. Dam olish kunlari “–” bilan ko‘rsatiladi va hisobga kirmaydi. <span id="footnoteStorage">Ma’lumotlar shu qurilmada saqlanadi.</span></p>
+          </div>
+        </section>
+      </section>
+
+      <!-- ================= YILLIK MAQSADLAR ================= -->
+      <section id="page-annual" aria-label="Yillik maqsadlar" hidden>
+        <div class="annual-wrap">
+          <div class="annual-top">
+            <div class="annual-top-left">
+              <h2>Yillik maqsadlar <span id="annualYear">2026</span></h2>
+            </div>
+            <div class="annual-top-right">
+              <div class="at-col">Yo‘nalish</div>
+              <div class="at-col">Maqsadlar</div>
+              <div class="at-col">Kundalik odatlar</div>
+            </div>
+          </div>
+          <div class="annual-body">
+            <div class="annual-cards" id="annualCards"></div>
+            <div class="annual-table" id="annualTable"></div>
+          </div>
+          <p class="annual-footnote">Har bir yo‘nalish bo‘yicha yillik maqsadlaringizni yozing va bajarilganda katakchani belgilang. Yozuvlar avtomatik saqlanadi.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ================= ODATLARNI SOZLASH OYNASI ================= -->
+  <div class="modal-backdrop" id="habitsModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="habitsModalTitle" tabindex="-1">
+      <div class="modal-head">
+        <h2 id="habitsModalTitle">Odatlarni sozlash</h2>
+        <button type="button" class="modal-close" id="habitsClose" aria-label="Yopish" title="Yopish">✕</button>
+      </div>
+      <p class="modal-desc">Har bir odat nomini o‘zgartiring, kunlarini tanlang yoki tartibini almashtiring. O‘zgarishlar “Saqlash” bosilganda kuchga kiradi.</p>
+      <div class="he-list" id="habitEditList"></div>
+      <div class="habit-add">
+        <input type="text" id="newHabitName" class="habit-add-name" maxlength="60" placeholder="Yangi odat nomi" aria-label="Yangi odat nomi" autocomplete="off">
+        <select id="newHabitDays" class="habit-add-days" aria-label="Yangi odat kunlari">
+          <option value="all">Har kuni</option>
+          <option value="mon_sat">Dushanba–Shanba (Yakshanba dam)</option>
+        </select>
+        <button type="button" id="addHabitBtn" class="btn-outline">+ Qo‘shish</button>
+      </div>
+      <div class="modal-error" id="habitModalError" role="alert" hidden></div>
+      <div class="modal-foot">
+        <button type="button" id="habitsCancel" class="btn-ghost">Bekor qilish</button>
+        <button type="button" id="habitsSave" class="btn-primary">Saqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="vendor/supabase.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
